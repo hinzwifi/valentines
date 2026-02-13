@@ -1,26 +1,579 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --kuromi-purple: #9b59b6;
+  --kuromi-dark: #6c3483;
+  --kuromi-light: #d2b4de;
+  --kuromi-pink: #e8a0bf;
+  --kuromi-bg: #1a0a2e;
+  --kuromi-card: #2d1b4e;
+  --heart-red: #e74c7e;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Base ───────────────────────────────────── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--kuromi-bg);
+  color: #fff;
+  font-family: var(--font-poppins), sans-serif;
+  overflow-x: hidden;
+}
+
+/* ── Floating Hearts Background ─────────────── */
+@keyframes floatUp {
+  0% {
+    transform: translateY(100vh) rotate(0deg) scale(0.5);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 0.6;
+  }
+  92% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-10vh) rotate(720deg) scale(1);
+    opacity: 0;
+  }
+}
+
+.floating-heart {
+  position: fixed;
+  font-size: 1.2rem;
+  animation: floatUp linear infinite;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+}
+
+/* ── Pulse glow behind title ────────────────── */
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 20px rgba(155, 89, 182, 0.3),
+      0 0 60px rgba(155, 89, 182, 0.1);
+  }
+  50% {
+    box-shadow:
+      0 0 40px rgba(155, 89, 182, 0.6),
+      0 0 100px rgba(155, 89, 182, 0.2);
+  }
+}
+
+/* ── Scratch Canvas ─────────────────────────── */
+.scratch-container {
+  position: relative;
+  width: 320px;
+  height: 200px;
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: grab;
+  box-shadow: 0 8px 32px rgba(155, 89, 182, 0.3);
+}
+
+.scratch-container:active {
+  cursor: grabbing;
+}
+
+.scratch-reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2d1b4e, #4a1a6b);
+  font-family: var(--font-dancing), cursive;
+  font-size: 1.6rem;
+  color: var(--kuromi-pink);
+  text-align: center;
+  padding: 1rem;
+  line-height: 1.4;
+}
+
+.scratch-canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  z-index: 2;
+  border-radius: 20px;
+}
+
+/* ── Buttons ────────────────────────────────── */
+.btn-yes {
+  background: linear-gradient(135deg, var(--kuromi-purple), var(--heart-red));
+  color: #fff;
+  border: none;
+  padding: 16px 48px;
+  border-radius: 50px;
+  font-size: 1.3rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(155, 89, 182, 0.4);
+  font-family: var(--font-poppins), sans-serif;
+}
+
+.btn-yes:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 30px rgba(155, 89, 182, 0.6);
+}
+
+.btn-yes:active {
+  transform: scale(0.97);
+}
+
+.btn-no {
+  background: transparent;
+  color: var(--kuromi-light);
+  border: 2px solid var(--kuromi-light);
+  padding: 10px 28px;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  font-family: var(--font-poppins), sans-serif;
+}
+
+.btn-no:hover {
+  border-color: transparent;
+  color: transparent;
+}
+
+/* ── Confetti Heart ─────────────────────────── */
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg) scale(0);
+    opacity: 1;
+  }
+  20% {
+    transform: translateY(10vh) rotate(120deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(720deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+.confetti-heart {
+  position: fixed;
+  font-size: 1.5rem;
+  z-index: 100;
+  pointer-events: none;
+  animation: confettiFall ease-out forwards;
+}
+
+/* ── Letter ─────────────────────────────────── */
+.letter-container {
+  background: linear-gradient(135deg, #2d1b4e 0%, #3d1f6d 50%, #2d1b4e 100%);
+  border: 2px solid var(--kuromi-purple);
+  border-radius: 24px;
+  padding: 2.5rem 2rem;
+  max-width: 520px;
+  width: 100%;
+  box-shadow:
+    0 12px 40px rgba(155, 89, 182, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.letter-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--kuromi-pink),
+    var(--kuromi-purple),
+    var(--kuromi-pink)
+  );
+}
+
+.letter-body {
+  font-family: var(--font-dancing), cursive;
+  font-size: 1.3rem;
+  line-height: 1.8;
+  color: var(--kuromi-light);
+}
+
+/* ── Typewriter ─────────────────────────────── */
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.3rem;
+  background: var(--kuromi-pink);
+  margin-left: 2px;
+  animation: blink 0.8s step-end infinite;
+  vertical-align: text-bottom;
+}
+
+/* ── Countdown timer pill ───────────────────── */
+.countdown-pill {
+  background: rgba(155, 89, 182, 0.15);
+  border: 1px solid rgba(155, 89, 182, 0.3);
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-size: 0.85rem;
+  color: var(--kuromi-light);
+  backdrop-filter: blur(8px);
+}
+
+/* ── Time counter blocks ────────────────────── */
+.time-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: rgba(155, 89, 182, 0.12);
+  border: 1.5px solid rgba(155, 89, 182, 0.25);
+  border-radius: 16px;
+  padding: 16px 14px 12px;
+  min-width: 72px;
+}
+
+.time-value {
+  font-family: var(--font-dancing), cursive;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--kuromi-pink);
+  line-height: 1;
+}
+
+.time-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--kuromi-light);
+  opacity: 0.7;
+}
+
+/* ── Fun fact card ──────────────────────────── */
+.fun-fact-card {
+  background: linear-gradient(
+    135deg,
+    rgba(155, 89, 182, 0.1),
+    rgba(232, 160, 191, 0.08)
+  );
+  border: 1px solid rgba(155, 89, 182, 0.2);
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+}
+
+/* ── Celebration Slide — Mirrored Bouquets ── */
+.celebration-slide {
+  position: relative;
+}
+
+.bouquet-img {
+  position: absolute;
+  width: 200px;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.85;
+  border-radius: 18px;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 24px rgba(155, 89, 182, 0.35));
+  z-index: 0;
+}
+
+.bouquet-left {
+  left: -40px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.bouquet-right {
+  right: -40px;
+  top: 50%;
+  transform: translateY(-50%) scaleX(-1);
+}
+
+/* ── animate-fadeInUp utility ───────────────── */
+.animate-fadeInUp {
+  animation: fadeInUp 0.5s ease-out both;
+}
+
+/* ── Photo Memory Carousel ──────────────────── */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.memory-card {
+  background: var(--kuromi-card);
+  border: 2px solid rgba(155, 89, 182, 0.3);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  animation: slideIn 0.5s ease-out;
+  transition: transform 0.3s ease;
+}
+
+.memory-card:hover {
+  transform: rotate(1deg) scale(1.02);
+}
+
+/* ── Reason Cards ───────────────────────────── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reason-card {
+  background: linear-gradient(
+    135deg,
+    rgba(155, 89, 182, 0.15),
+    rgba(232, 160, 191, 0.1)
+  );
+  border: 1px solid rgba(155, 89, 182, 0.2);
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+  animation: fadeInUp 0.4s ease-out both;
+  transition: all 0.3s ease;
+}
+
+.reason-card:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(155, 89, 182, 0.25),
+    rgba(232, 160, 191, 0.15)
+  );
+  border-color: rgba(155, 89, 182, 0.4);
+  transform: translateY(-2px);
+}
+
+/* ── Progress bar for scratch ───────────────── */
+.scratch-progress {
+  height: 4px;
+  background: rgba(155, 89, 182, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.scratch-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--kuromi-purple), var(--kuromi-pink));
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+/* ── Page transitions ───────────────────────── */
+@keyframes slideEnterNext {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideEnterPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.slide-enter-next {
+  animation: slideEnterNext 0.5s ease-out;
+}
+
+.slide-enter-prev {
+  animation: slideEnterPrev 0.5s ease-out;
+}
+
+.slide-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1.5rem 1rem 4rem;
+  z-index: 10;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 560px;
+}
+
+/* ── Slide dots ─────────────────────────────── */
+.slide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+/* ── Next / Back buttons ────────────────────── */
+.btn-next {
+  background: linear-gradient(135deg, var(--kuromi-purple), var(--heart-red));
+  color: #fff;
+  border: none;
+  padding: 14px 36px;
+  border-radius: 50px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(155, 89, 182, 0.35);
+  font-family: var(--font-poppins), sans-serif;
+}
+
+.btn-next:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 28px rgba(155, 89, 182, 0.5);
+}
+
+.btn-next:active {
+  transform: scale(0.97);
+}
+
+.btn-back {
+  background: transparent;
+  color: var(--kuromi-light);
+  border: 1.5px solid rgba(155, 89, 182, 0.3);
+  padding: 10px 24px;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: var(--font-poppins), sans-serif;
+}
+
+.btn-back:hover {
+  border-color: var(--kuromi-purple);
+  background: rgba(155, 89, 182, 0.1);
+}
+
+.page-enter {
+  animation: slideEnterNext 0.6s ease-out;
+}
+
+/* ── Sparkle around yes button ──────────────── */
+@keyframes sparkle {
+  0%,
+  100% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1) rotate(180deg);
+    opacity: 1;
+  }
+}
+
+/* ── Mobile responsive ──────────────────────── */
+@media (max-width: 480px) {
+  .scratch-container {
+    width: 280px;
+    height: 175px;
+  }
+
+  .scratch-progress {
+    width: 280px;
+  }
+
+  .scratch-reveal {
+    font-size: 1.35rem;
+  }
+
+  .letter-container {
+    padding: 1.75rem 1.25rem;
+    margin: 0 1rem;
+  }
+
+  .letter-body {
+    font-size: 1.15rem;
+  }
+
+  .btn-yes {
+    padding: 14px 40px;
+    font-size: 1.15rem;
+  }
+
+  .bouquet-img {
+    width: 120px;
+    opacity: 0.6;
+  }
+
+  .bouquet-left {
+    left: -20px;
+  }
+
+  .bouquet-right {
+    right: -20px;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+  .bouquet-img {
+    width: 160px;
+  }
+
+  .bouquet-left {
+    left: -30px;
+  }
+
+  .bouquet-right {
+    right: -30px;
+  }
+}
+
+@media (min-width: 769px) {
+  .bouquet-img {
+    width: 240px;
+  }
+
+  .bouquet-left {
+    left: 0;
+  }
+
+  .bouquet-right {
+    right: 0;
+  }
 }
