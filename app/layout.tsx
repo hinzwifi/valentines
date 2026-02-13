@@ -15,7 +15,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "For You, Elle 💜",
+  title: "For You, My love love Elle 💜",
   description: "A special Valentine's surprise",
 };
 
